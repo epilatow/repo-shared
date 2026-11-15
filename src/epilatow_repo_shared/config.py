@@ -68,10 +68,10 @@ def _as_str_list(value: object) -> list[str] | None:
 class CodeQualityOverrides:
     """Effective values for the delivered ``test_code_quality.py``.
 
-    The delivered test runs ruff lint + format + ``mypy --strict``
-    per discovered ``.py`` file. These fields carry the optional
-    consumer overrides, with defaults that keep auto-discovery as
-    the source of truth.
+    The delivered test runs ruff lint + format + ``mypy --strict
+    --warn-unreachable`` per discovered ``.py`` file. These fields
+    carry the optional consumer overrides, with defaults that keep
+    auto-discovery as the source of truth.
 
     ``additional_targets`` is *additive* to discovery -- typically a
     list of extension-less shebang scripts that ``rglob("*.py")``

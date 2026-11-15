@@ -263,11 +263,19 @@ def run_mypy_strict(
     extra_deps: Sequence[str] = (),
     python_version: str | None = None,
 ) -> None:
-    """Run ``mypy --strict`` per target; raise on failure.
+    """Run ``mypy --strict --warn-unreachable`` per target; raise on failure.
+
+    ``--strict`` leaves ``--warn-unreachable`` out, and mypy does not
+    type-check a statement it judges unreachable, so without the
+    warning a wrong narrowing silently exempts the code after it from
+    the gate. A consumer that must keep such code turns the warning off
+    for one module with a ``[[tool.mypy.overrides]]`` entry setting
+    ``warn_unreachable = false``; a global ``[tool.mypy]`` setting loses
+    to the command line.
 
     With ``extra_deps`` empty, mypy runs from the current project env
     (``sys.executable -m mypy``). With ``extra_deps`` non-empty, each
-    target is checked via ``uvx --with <dep>... mypy --strict
+    target is checked via ``uvx --with <dep>... mypy <flags>
     <target>`` -- a fresh isolated env per call, with the listed
     deps installed alongside mypy. This is how HA-coupled targets
     type-check against real ``homeassistant.*`` types without the
@@ -319,7 +327,13 @@ def run_mypy_strict(
         else:
             cmd = [sys.executable, "-m", "mypy"]
         cmd.extend(
-            ["--strict", "--show-traceback", "--exclude", _VENDOR_EXCLUDE_RE]
+            [
+                "--strict",
+                "--warn-unreachable",
+                "--show-traceback",
+                "--exclude",
+                _VENDOR_EXCLUDE_RE,
+            ]
         )
         if python_version:
             # Set mypy's type-analysis target so semantics match
@@ -787,8 +801,8 @@ def resolve_files(
     block as a top-level comment in that file. Files without a block
     fall back
     to ``default_deps`` / ``default_python_version`` -- which a
-    consumer typically leaves at the empty defaults so plain
-    ``mypy --strict`` (in the project venv) handles the catch-all.
+    consumer typically leaves at the empty defaults so the project
+    venv's own mypy handles the catch-all.
     """
     resolved: list[ResolvedFile] = []
     for rel in discovered:

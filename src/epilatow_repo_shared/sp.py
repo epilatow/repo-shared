@@ -13,7 +13,7 @@ cover every real use:
   ``uv add`` / ``uv lock`` (which hit PyPI and git remotes), the
   default limit on a consumer's test run, which its ``test-timeout``
   can change, and the test-base classes' own tool invocations
-  (``mdformat``, ``markdownlint-cli2``, ``mypy --strict``) which can
+  (``mdformat``, ``markdownlint-cli2``, ``mypy``) which can
   take well over a minute on a moderate repo. Network ops
   share the long bucket because an unreachable remote can stall past
   the OS TCP-SYN budget (>60s on macOS), which is longer than the

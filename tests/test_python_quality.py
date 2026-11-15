@@ -36,10 +36,10 @@ from epilatow_repo_shared.python_quality import (
 )
 
 # The Python sources in this module, here and inline in the tests below,
-# are input the code under test only reads: ruff, the PEP 723 parser,
-# and the file discovery and target validators. Nothing runs them, so
-# they stay inline as test data; several are deliberately broken, which
-# a gated fixture file could not be.
+# are input the code under test only reads: ruff, mypy, the PEP 723
+# parser, and the file discovery and target validators. Nothing runs
+# them, so they stay inline as test data; several are deliberately
+# broken, which a gated fixture file could not be.
 _CLEAN_PY = '''"""Clean module."""
 
 
@@ -65,6 +65,16 @@ _UNDERSCORE_ARG_PY = '''"""Underscore-prefixed unused argument."""
 
 def greet(name: str, _unused: int) -> str:
     return f"hi {name}"
+'''
+
+
+_UNREACHABLE_PY = '''"""Module with a statement mypy proves unreachable."""
+
+
+def describe(value: int) -> str:
+    if isinstance(value, int):
+        return "int"
+    return "other"
 '''
 
 
@@ -125,6 +135,27 @@ def _completed(
     return subprocess.CompletedProcess(
         args=["mypy"], returncode=returncode, stdout=stdout, stderr=stderr
     )
+
+
+def test_run_mypy_strict_fails_on_unreachable_code(tmp_path: Path) -> None:
+    """Unreachable code fails the gate, though ``--strict`` allows it."""
+    (tmp_path / "unreachable.py").write_text(_UNREACHABLE_PY)
+    with pytest.raises(AssertionError) as exc_info:
+        run_mypy_strict(["unreachable.py"], cwd=tmp_path)
+    assert "[unreachable]" in str(exc_info.value)
+
+
+def test_run_mypy_strict_unreachable_off_for_overridden_module(
+    tmp_path: Path,
+) -> None:
+    """A per-module override is the consumer's way to keep such code."""
+    (tmp_path / "pyproject.toml").write_text(
+        '[project]\nname = "demo"\nversion = "0.1.0"\n'
+        "[[tool.mypy.overrides]]\n"
+        'module = ["unreachable"]\nwarn_unreachable = false\n'
+    )
+    (tmp_path / "unreachable.py").write_text(_UNREACHABLE_PY)
+    run_mypy_strict(["unreachable.py"], cwd=tmp_path)
 
 
 def test_run_mypy_strict_passes_show_traceback(

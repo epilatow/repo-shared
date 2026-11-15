@@ -87,8 +87,8 @@ The delivered tests live in `_repo_shared/tests/`, outside your `tests/` tree,
 so your `tests/conftest.py` doesn't apply to them:
 
 - **`test_code_quality.py`** -- `ruff check`, `ruff format --check`, and
-  `mypy --strict` on every tracked `.py` file outside `_repo_shared/`. New
-  files are picked up without a pyproject edit. See
+  `mypy --strict --warn-unreachable` on every tracked `.py` file outside
+  `_repo_shared/`. New files are picked up without a pyproject edit. See
   [Tool configs that aren't repo-shared knobs](#tool-configs-that-arent-repo-shared-knobs)
   for the ruff defaults.
 
@@ -326,7 +326,9 @@ A handful of tool settings live in your own config rather than under
   an injected rule -- use a per-line `noqa` or pin `select`.
 - **mypy** strictness toggles + module overrides: set `[tool.mypy]` and
   `[[tool.mypy.overrides]]` in your own `pyproject.toml`. The delivered test
-  runs `mypy --strict` which respects this config.
+  runs `mypy --strict --warn-unreachable`, whose flags override `[tool.mypy]`;
+  to turn one off for a module, such as `warn_unreachable = false`, set it in
+  that module's `[[tool.mypy.overrides]]` entry.
 - **markdownlint** rules: configured via `.markdownlint.json` /
   `.markdownlint-cli2.jsonc`. To override, opt the path out via
   `.repo-shared-ignore` (below) and write your own.
