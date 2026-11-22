@@ -35,15 +35,17 @@ apply.
   remains available, follow the repository-local
   `.agents/skills/repo-shared-audit-committed-change/SKILL.md`. Fix findings in
   the owning commit and rerun the audit before testing. This implementer-owned
-  audit does not replace independent review.
+  audit does not replace independent review. A renames-only commit skips it;
+  see [Renames](#renames).
 - **A green implementer-owned gate precedes review.** After the
   authored-context audit, run repo-shared and focused checks relevant to the
   committed change, following [Testing](DEVELOPMENT_SHARED.md#testing). Use the
   repository-local `.agents/skills/repo-shared-run-commit-gates/SKILL.md` for
   that exact commit. Do not give a reviewer a commit with red applicable gates.
 - **Gate each new commit, not just the tip.** Run shared and focused checks on
-  every new commit in a stack with no later commits present. For a rewrite,
-  follow the rewrite skill.
+  every new commit in a stack with no later commits present; a renames-only
+  commit is exempt (see [Renames](#renames)). For a rewrite, follow the rewrite
+  skill.
 - **An independent code review precedes handoff.** Once the gates are green,
   the implementing agent spawns the reviewer itself, unasked. An unreviewed
   branch is not ready to hand off as finished. See [Code review](#code-review).
@@ -427,8 +429,14 @@ fast-forward to `main` only after separate merge authorization.
 ### Renames
 
 When renaming and updating renamed files in git, do it in two commits. The
-first commit contains only renames (so git history tracking works across the
-rename). The second commit contains the actual file updates.
+first contains only the renames (`git mv`) and nothing else: no import or path
+fixes, no content edits, no deletions. It exists so git can track each rename,
+and any content change weakens the similarity match git tracks it by. It is
+expected to break code, docs, and tests. Because it is mechanical, it skips the
+audit, gates, and independent review; before building on it, confirm that
+`git show --format= --raw -M <commit>` lists only `R100` entries whose two
+modes match. The second commit, built directly on it, carries every update the
+rename needs and gets the full workflow.
 
 ## Commit-message hygiene
 
@@ -500,9 +508,10 @@ anyone is watching the parent.
 
 After its audit and a green pre-review gate, every agent-authored commit gets
 one independent review of that exact commit, doc-only and lint-config commits
-included, before user review and handoff. Complete the review before acting on
-its findings. Before deciding how to handle a finding, whether an amendment
-needs re-review, or how to handle later user feedback, read the skill's
+included, before user review and handoff. A renames-only commit is the one
+exemption (see [Renames](#renames)). Complete the review before acting on its
+findings. Before deciding how to handle a finding, whether an amendment needs
+re-review, or how to handle later user feedback, read the skill's
 `references/finding-disposition.md`.
 
 ### Standing authorization
