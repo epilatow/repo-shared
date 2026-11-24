@@ -22,7 +22,7 @@ dependencies = [
     # ``_ensure_repo_shared_dep`` -- injects the ``testpaths``
     # entry so pytest finds shared tests at their vendored path
     # without leaking the consumer's ``tests/conftest.py``.
-    "tomlkit==0.15.2",
+    "tomlkit==0.15.3",
     # pathspec implements .gitignore pattern semantics for the
     # ``extra-exclude-dirs`` knobs -- the discovery post-filters
     # build a GitIgnoreSpec from base + consumer entries and match
